@@ -29,6 +29,18 @@ def validate() -> None:
     if TEXT.count(".") != 1 or not TEXT.endswith("."):
         raise SystemExit("must be exactly one sentence")
 
+    # The excuse must stay first-person and specific: a drafted reply,
+    # a reason it never shipped, and a concrete duration. Generic
+    # "sorry, busy" rewrites should fail loudly here.
+    if not TEXT.startswith("I "):
+        raise SystemExit("excuse must be first person")
+    lowered = TEXT.lower()
+    for phrase in ("drafted", "too perfect to send", "shower", "six days"):
+        if phrase not in lowered:
+            raise SystemExit(f"excuse must mention: {phrase}")
+    if "http" in lowered or "@" in TEXT or "#" in TEXT:
+        raise SystemExit("no links, handles or hashtags allowed")
+
 
 def main() -> int:
     validate()
